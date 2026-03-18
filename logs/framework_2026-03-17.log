@@ -1,0 +1,6 @@
+2026-03-17 16:54:58 | INFO     | __main__:172 | [启动] 当前运行环境: test
+2026-03-17 16:54:58 | INFO     | __main__:174 | [启动] BaseURL: http://test-api.example.com
+2026-03-17 16:54:58 | INFO     | __main__:175 | [启动] 测试路径: tests/
+2026-03-17 16:54:58 | INFO     | __main__:176 | [启动] 并发数: 1
+2026-03-17 16:54:58 | INFO     | __main__:177 | [启动] 报告类型: allure
+2026-03-17 16:54:58 | INFO     | __main__:181 | [启动] pytest参数: tests/ -s --alluredir=reports/allure-results --clean-alluredir --tb=short -p no:warnings

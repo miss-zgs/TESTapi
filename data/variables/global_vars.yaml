@@ -1,0 +1,30 @@
+# ================================================
+# 全局变量文件
+# 这里定义的变量在所有测试用例中均可通过 ${{var_name}} 引用
+# ================================================
+
+# 测试账号信息
+test_username: "test_user"
+test_password: "123456"
+admin_username: "admin"
+admin_password: "admin123"
+
+# 业务固定参数
+app_version: "1.0.0"
+platform: "android"
+channel: "test"
+
+# 参数化测试数据（登录场景）
+login_cases:
+  - username: "user1"
+    password: "pass1"
+    expected_status: 200
+    expected_code: 0
+  - username: "user2"
+    password: "wrong"
+    expected_status: 200
+    expected_code: 401
+  - username: ""
+    password: ""
+    expected_status: 200
+    expected_code: 400

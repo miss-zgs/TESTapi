@@ -1,0 +1,138 @@
+# ================================================
+# 测试用例数据文件示例
+# ================================================
+
+# ---- 用例1：用户登录 ----
+- name: "用户登录-正常场景"
+  method: POST
+  path: /api/auth/login
+  headers:
+    Content-Type: application/json
+    X-App-Version: "1.0.0"
+  json:
+    username: "test_user"
+    password: "123456"
+    timestamp: "${timestamp}"
+  asserts:
+    - type: status_code
+      expected: 200
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: 0
+    - type: not_null
+      actual: "jsonpath::$.data.token"
+    - type: response_time
+      expected: 3000
+  extract:
+    token: "jsonpath::$.data.token"
+    user_id: "jsonpath::$.data.user_id"
+
+# ---- 用例2：获取用户信息（依赖登录提取的token） ----
+- name: "获取用户信息-正常场景"
+  method: GET
+  path: /api/user/info
+  headers:
+    Authorization: "Bearer ${{token}}"   # 引用上一步提取的token
+  params:
+    user_id: "${{user_id}}"
+  asserts:
+    - type: status_code
+      expected: 200
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: 0
+    - type: not_null
+      actual: "jsonpath::$.data.username"
+    - type: jsonpath_exists
+      path: "$.data.email"
+  extract:
+    username: "jsonpath::$.data.username"
+    email: "jsonpath::$.data.email"
+
+# ---- 用例3：创建用户（使用Faker生成测试数据） ----
+- name: "创建用户-正常场景"
+  method: POST
+  path: /api/user/create
+  headers:
+    Content-Type: application/json
+    Authorization: "Bearer ${{token}}"
+  json:
+    username: "${fake_name}"          # 内置函数：随机中文姓名
+    phone: "${fake_phone}"            # 内置函数：随机手机号
+    email: "${fake_email}"            # 内置函数：随机邮箱
+    company: "${fake_company}"        # 内置函数：随机公司名
+    uuid: "${uuid}"                   # 内置函数：UUID
+  asserts:
+    - type: status_code
+      expected: 200
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: 0
+    - type: contains
+      actual: "jsonpath::$.msg"
+      expected: "success"
+  extract:
+    new_user_id: "jsonpath::$.data.id"
+
+# ---- 用例4：更新用户信息 ----
+- name: "更新用户信息-正常场景"
+  method: PUT
+  path: /api/user/update
+  headers:
+    Content-Type: application/json
+    Authorization: "Bearer ${{token}}"
+  json:
+    user_id: "${{new_user_id}}"
+    email: "${fake_email}"
+  asserts:
+    - type: status_code
+      expected: 200
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: 0
+
+# ---- 用例5：删除用户 ----
+- name: "删除用户-正常场景"
+  method: DELETE
+  path: /api/user/delete
+  headers:
+    Authorization: "Bearer ${{token}}"
+  params:
+    user_id: "${{new_user_id}}"
+  asserts:
+    - type: status_code
+      expected: 200
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: 0
+
+# ---- 用例6：登录失败场景 ----
+- name: "用户登录-密码错误"
+  method: POST
+  path: /api/auth/login
+  json:
+    username: "test_user"
+    password: "wrong_password"
+  asserts:
+    - type: status_code
+      expected: 200
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: 401
+    - type: contains
+      actual: "jsonpath::$.msg"
+      expected: "密码错误"
+
+# ---- 用例7：参数化测试示例 ----
+- name: "参数化登录测试-${{username}}"
+  method: POST
+  path: /api/auth/login
+  json:
+    username: "${{username}}"
+    password: "${{password}}"
+  asserts:
+    - type: status_code
+      expected: "${{expected_status}}"
+    - type: equals
+      actual: "jsonpath::$.code"
+      expected: "${{expected_code}}"

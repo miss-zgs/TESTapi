@@ -1,0 +1,62 @@
+# ================================================
+# 全局配置文件 - 支持多环境切换
+# ================================================
+
+# 当前激活环境: dev / test / prod
+active_env: test
+
+environments:
+  dev:
+    base_url: "http://dev-api.example.com"
+    timeout: 30
+    verify_ssl: false
+
+  test:
+    base_url: "http://test-api.example.com"
+    timeout: 30
+    verify_ssl: false
+
+  prod:
+    base_url: "https://api.example.com"
+    timeout: 60
+    verify_ssl: true
+
+# 数据库配置
+database:
+  mysql:
+    host: "localhost"
+    port: 3306
+    user: "root"
+    password: "123456"
+    database: "test_db"
+    charset: "utf8mb4"
+  redis:
+    host: "localhost"
+    port: 6379
+    password: ""
+    db: 0
+
+# 报告配置
+report:
+  title: "接口自动化测试报告"
+  description: "通用接口自动化框架测试报告"
+  output_dir: "reports"
+
+# 日志配置
+log:
+  level: "DEBUG"
+  output_dir: "logs"
+  rotation: "00:00"
+  retention: "7 days"
+
+# 重试配置
+retry:
+  max_attempts: 3
+  interval: 1
+
+# 全局认证配置
+auth:
+  type: "bearer"   # bearer / basic / none
+  token: ""
+  username: ""
+  password: ""
